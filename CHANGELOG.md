@@ -4,6 +4,12 @@ All notable changes to the Nacho extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [0.20.2] - 2026-12-05
+
+### Changed
+
+- Reduced the development dependency tree from 257 to 42 packages, removing `cross-spawn`, `js-yaml`, and `brace-expansion`. The extension uses the TextMate JSON directly, runs unit tests with Node, and verifies document symbols and folding inside VS Code.
+
 ## [0.20.1] - 2026-10-12
 
 ### Changed
