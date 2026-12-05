@@ -1,16 +1,7 @@
-import * as assert from "assert";
-import {
-  getSymbol,
-  getRoots,
-  getIndentRanges,
-  mergeRanges,
-  LineRange,
-  Node,
-  ROOT,
-} from "../../extension";
-import { it } from "mocha";
-
-import * as vscode from "vscode";
+import * as assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { getIndentRanges, getRoots, mergeRanges, ROOT } from "../structure";
+import type { LineRange, Node } from "../structure";
 
 describe("Nacho Document Symbols", () => {
   it("getRoots 1-level", function () {
@@ -32,7 +23,7 @@ describe("Nacho Document Symbols", () => {
     ];
 
     const roots = getRoots(nodes);
-    assert.deepEqual(roots, expected);
+    assert.deepStrictEqual(roots, expected);
   });
 
   it("getRoots 2-level", function () {
@@ -62,7 +53,7 @@ describe("Nacho Document Symbols", () => {
     ];
 
     const roots = getRoots(nodes);
-    assert.deepEqual(roots, expected);
+    assert.deepStrictEqual(roots, expected);
   });
 
   it("getRoots complex", function () {
@@ -137,32 +128,7 @@ describe("Nacho Document Symbols", () => {
     ];
 
     const roots = getRoots(nodes);
-    assert.deepEqual(roots, expected);
-  });
-
-  it("getSymbols simple", () => {
-    // (0) ## h2-1        (2)
-    // (1)   ### h3-1     (2)
-    // (2)     #### h4-1  (2)
-    const nodes = ["h2-1", "h3-1", "h4-1"].map(getAuxNode);
-    const roots = getRoots(nodes);
-
-    // Each heading level carries its own SymbolKind, which gives every depth a
-    // distinct icon in the Outline view.
-    const expected: vscode.DocumentSymbol = getAuxSymbol(
-      "h2-1",
-      vscode.SymbolKind.Event,
-      [0, 2, 4],
-      // prettier-ignore
-      [
-        getAuxSymbol("h3-1", vscode.SymbolKind.Field, [1, 2, 4], [
-          getAuxSymbol("h4-1", vscode.SymbolKind.Constructor, [2, 2, 4], [])
-        ])
-      ]
-    );
-
-    const symbol = getSymbol(roots[0]);
-    assert.deepEqual(symbol, expected);
+    assert.deepStrictEqual(roots, expected);
   });
 });
 
@@ -182,7 +148,7 @@ describe("Nacho Folding Ranges", () => {
 
     const ranges = getIndentRanges(lines).filter(([s, e]) => e > s);
 
-    assert.deepEqual(sortRanges(ranges), [
+    assert.deepStrictEqual(sortRanges(ranges), [
       [0, 4],
       [1, 2],
       [6, 7],
@@ -192,7 +158,7 @@ describe("Nacho Folding Ranges", () => {
   it("getIndentRanges ignores lines with nothing indented under them", () => {
     const lines = ["text", "text", "text"];
 
-    assert.deepEqual(mergeRanges(getIndentRanges(lines)), []);
+    assert.deepStrictEqual(mergeRanges(getIndentRanges(lines)), []);
   });
 
   it("mergeRanges keeps the range that reaches furthest down", () => {
@@ -205,7 +171,7 @@ describe("Nacho Folding Ranges", () => {
       [2, 5],
     ];
 
-    assert.deepEqual(mergeRanges(headingRanges, indentRanges), [
+    assert.deepStrictEqual(mergeRanges(headingRanges, indentRanges), [
       [0, 3],
       [2, 5],
     ]);
@@ -219,32 +185,11 @@ function sortRanges(ranges: LineRange[]) {
 function getAuxNode(name: string, line: number) {
   return {
     name,
-    // @ts-ignore
-    level: +name.match(/(\d)/)[1],
+    level: Number(name[1]),
     startLine: line,
     endLine: line,
     length: name.length,
     parent: ROOT,
     children: [] as Node[],
-  } as Node;
-}
-
-type PseudoRange = [number, number, number];
-function getAuxSymbol(
-  name: string,
-  kind: vscode.SymbolKind,
-  pseudoRange: PseudoRange,
-  children: vscode.DocumentSymbol[]
-) {
-  const range = new vscode.Range(
-    pseudoRange[0],
-    0,
-    pseudoRange[1],
-    pseudoRange[2]
-  );
-
-  const symbol = new vscode.DocumentSymbol(name, "", kind, range, range);
-  symbol.children = children;
-
-  return symbol;
+  };
 }

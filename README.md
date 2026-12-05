@@ -51,15 +51,11 @@ Nacho currently registers itself for the `.txt` extension, so plain-text files o
 
 ## Development
 
-The TextMate grammar is authored in `syntaxes/nacho.tmLanguage.yaml`. After editing it, regenerate the JSON that VS Code loads:
+Edit `syntaxes/nacho.tmLanguage.json` directly to change the TextMate grammar. Use Node 22 or newer for development. The integration test downloads a VS Code build into `.vscode-test/` and runs it with a temporary profile. Set `VSCODE_TEST_VERSION` to test against a particular VS Code version.
 
 ```
-npm run syntax
-```
-
-Tests run inside a VS Code build that the harness downloads into `.vscode-test/`. That tooling requires Node 22 or newer, which `.nvmrc` pins:
-
-```
-npx vscode-test        # single run
-npm test               # same, watching out/**/*.js
+npm ci
+npm test                  # run the unit and integration tests
+npm run test:unit         # unit tests with Node's built-in runner
+npm run test:integration  # verify folding and document symbols in VS Code
 ```

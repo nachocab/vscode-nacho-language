@@ -1,27 +1,30 @@
-import * as path from "path";
-
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { runTests } from "@vscode/test-electron";
 
-async function main() {
+async function main(): Promise<void> {
+  const profile = await mkdtemp(join(tmpdir(), "nacho-vscode-"));
+  const extensionDevelopmentPath = resolve(__dirname, "../..");
+
   try {
-    // The folder containing the Extension Manifest package.json
-    // Passed to `--extensionDevelopmentPath`
-    const extensionDevelopmentPath = path.resolve(__dirname, "../../");
-
-    // The path to test runner
-    // Passed to --extensionTestsPath
-    const extensionTestsPath = path.resolve(__dirname, "./suite/index");
-
-    // Download VS Code, unzip it and run the integration test
     await runTests({
+      version: process.env.VSCODE_TEST_VERSION,
+      cachePath: join(extensionDevelopmentPath, ".vscode-test"),
       extensionDevelopmentPath,
-      extensionTestsPath,
-      launchArgs: ["--user-data-dir", "/Users/nacho/Downloads/tmp_test"],
+      extensionTestsPath: join(__dirname, "suite/index.js"),
+      launchArgs: [
+        "--disable-extensions",
+        "--user-data-dir", join(profile, "data"),
+        "--extensions-dir", join(profile, "extensions"),
+      ],
     });
-  } catch (err) {
-    console.error("Failed to run tests", err);
-    process.exit(1);
+  } finally {
+    await rm(profile, { recursive: true, force: true });
   }
 }
 
-main();
+main().catch((error: unknown) => {
+  console.error("VS Code integration tests failed", error);
+  process.exitCode = 1;
+});

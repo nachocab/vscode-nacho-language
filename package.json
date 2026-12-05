@@ -36,33 +36,19 @@
   "activationEvents": [],
   "main": "./out/extension.js",
   "scripts": {
-    "syntax": "npx js-yaml syntaxes/nacho.tmLanguage.yaml > syntaxes/nacho.tmLanguage.json",
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "compile:watch": "tsc -watch -p ./",
-    "pretest2": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
-    "test": "npx vscode-test --watch 'out/**/*.js' --watch-files 'out/**/*.js'"
+    "pretest": "npm run compile",
+    "test": "node --test out/test/structure.test.js && node out/test/runTest.js",
+    "test:unit": "npm run compile && node --test out/test/structure.test.js",
+    "test:integration": "npm run compile && node out/test/runTest.js"
   },
   "repository": "git@github.com:nachocab/vscode-nacho-language.git",
-  "overrides": {
-    "serialize-javascript": "^7.0.6"
-  },
   "devDependencies": {
-    "@types/chai": "^4.3.10",
-    "@types/chai-like": "^1.1.3",
-    "@types/mocha": "^10.0.4",
     "@types/node": "22.20.2",
-    "@types/vscode": "^1.84.1",
-    "@typescript-eslint/eslint-plugin": "^6.10.0",
-    "@typescript-eslint/parser": "^6.10.0",
-    "@vscode/test-cli": "0.0.4",
+    "@types/vscode": "1.84.1",
     "@vscode/test-electron": "3.1.0",
-    "chai": "^4.3.10",
-    "chai-like": "^1.1.1",
-    "eslint": "^8.53.0",
-    "glob": "^11.1.0",
-    "mocha": "^10.8.2",
     "typescript": "5.9.3"
   }
 }
